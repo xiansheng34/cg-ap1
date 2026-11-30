@@ -55,11 +55,19 @@ window.Input = (function () {
       var k = e.key.toLowerCase();
       if (k === 'r') {
         app.resetCamera();
+      } else if (k === 'escape') {
+        clearSelection(app);
       } else if (k === '1' || k === '2' || k === '3') {
         app.params.shadingModel = parseInt(k, 10) - 1;
         UI.refresh();
       }
     });
+  }
+
+  function clearSelection(app) {
+    if (!app.selected) return;
+    app.selected = null;
+    UI.refresh();
   }
 
   function pickAt(app, clientX, clientY) {
@@ -69,7 +77,10 @@ window.Input = (function () {
     var aspect = app.gl.drawingBufferWidth / app.gl.drawingBufferHeight;
     var id = Picking.pick(Renderer.objects(), Camera.viewProj(aspect),
       x, y, rect.width, rect.height);
-    if (id <= 0) return;
+    if (id <= 0) {                 // 点到空白处：取消选中
+      clearSelection(app);
+      return;
+    }
     var found = null;
     Renderer.objects().forEach(function (o) {
       if (o.pickId === id) found = o;
