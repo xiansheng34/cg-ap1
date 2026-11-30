@@ -76,7 +76,7 @@ window.Geometry = (function () {
       for (var ii = 0; ii < segU; ii++) {
         var a = jj * (segU + 1) + ii;
         var b = a + segU + 1;
-        g.indices.push(a, b, a + 1, a + 1, b, b + 1);
+        g.indices.push(a, a + 1, b, a + 1, b + 1, b);
       }
     }
     return g;
@@ -102,7 +102,8 @@ window.Geometry = (function () {
       for (var ii = 0; ii < segU; ii++) {
         var a = jj * (segU + 1) + ii;
         var b = a + segU + 1;
-        g.indices.push(a, a + 1, b, a + 1, b + 1, b);
+        // 与球体不同：环面参数化下 (a,b,a+1) 才是从外部看的逆时针
+        g.indices.push(a, b, a + 1, a + 1, b, b + 1);
       }
     }
     return g;
@@ -137,8 +138,9 @@ window.Geometry = (function () {
         g.uvs.push(0.5 + Math.cos(th) * 0.5, 0.5 + Math.sin(th) * 0.5);
       }
       for (var kk = 0; kk < seg; kk++) {
-        if (dir > 0) g.indices.push(base, base + 1 + kk, base + 2 + kk);
-        else g.indices.push(base, base + 2 + kk, base + 1 + kk);
+        // 顶盖从 +Y 看、底盖从 -Y 看都应为逆时针（外向法线）
+        if (dir > 0) g.indices.push(base, base + 2 + kk, base + 1 + kk);
+        else g.indices.push(base, base + 1 + kk, base + 2 + kk);
       }
     });
     return g;

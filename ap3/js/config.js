@@ -21,9 +21,9 @@ window.CONFIG = {
     // 方向光：由方位角 / 仰角描述“光源所在方向”，渲染时取反得到光线传播方向
     sun: {
       azimuth: 40,
-      elevation: 50,
-      color: '#fff3df',
-      intensity: 2.4,
+      elevation: 40,
+      color: '#fff8f0',
+      intensity: 1.7,
       shadowExtent: 9.5,   // 正交阴影相机的半宽（覆盖整个房间）
       shadowNear: 1.0,
       shadowFar: 45
@@ -31,19 +31,19 @@ window.CONFIG = {
     // 点光源：与落地灯灯泡重合
     lamp: {
       position: [3.6, 2.52, -3.4],
-      color: '#ffb168',
-      intensity: 9.0,
+      color: '#ffc98f',
+      intensity: 2.4,
       far: 22,             // 点阴影立方体贴图的远平面
-      attenuation: [1.0, 0.09, 0.032]   // 1 / (a0 + a1·d + a2·d²)
+      attenuation: [1.0, 0.14, 0.045]   // 1 / (a0 + a1·d + a2·d²)
     }
   },
 
   // 运行时默认参数（UI 直接读写这个对象）
   params: {
-    sunIntensity: 2.4,
+    sunIntensity: 1.7,
     sunAzimuth: 40,
-    sunElevation: 50,
-    pointIntensity: 4.5,
+    sunElevation: 40,
+    pointIntensity: 2.4,
     showAmbient: true,
     showDiffuse: true,
     showSpecular: true,
@@ -54,7 +54,7 @@ window.CONFIG = {
     shadowBias: 0.03,
     pcfRadius: 1.0,
     pointShadowBias: 0.05,
-    exposure: 1.3
+    exposure: 0.95
   },
 
   // 每个物体：transform + material。
@@ -66,28 +66,28 @@ window.CONFIG = {
       pickable: false, castShadow: false,
       material: {
         texture: 'wood', uvScale: [6, 6],
-        ambient: 0.20, diffuse: 0.95, specular: 0.16, shininess: 28,
+        ambient: 0.13, diffuse: 0.95, specular: 0.16, shininess: 28,
         useTexture: true, useNormalMap: true, normalStrength: 2.5,
         reflectivity: 0.0, transparency: 0.0
       }
     },
     {
-      id: 'wallBack', name: '砖墙（后）', type: 'plane', size: [20, 8],
-      position: [0, 4, -6], rotation: [0, 0, 0],
+      id: 'wallBack', name: '砖墙（后）', type: 'plane', size: [20, 14],
+      position: [0, 7, -6], rotation: [0, 0, 0],
       pickable: false, castShadow: true,
       material: {
-        texture: 'brick', uvScale: [5, 2],
-        ambient: 0.28, diffuse: 0.82, specular: 0.02, shininess: 8,
+        texture: 'brick', uvScale: [5, 3.5],
+        ambient: 0.22, diffuse: 0.82, specular: 0.02, shininess: 8,
         useTexture: true, useNormalMap: true, normalStrength: 2.5
       }
     },
     {
-      id: 'wallLeft', name: '砖墙（左）', type: 'plane', size: [24, 8],
-      position: [-6, 4, 0], rotation: [0, 90, 0],
+      id: 'wallLeft', name: '砖墙（左）', type: 'plane', size: [24, 14],
+      position: [-6, 7, 0], rotation: [0, 90, 0],
       pickable: false, castShadow: true,
       material: {
-        texture: 'brick', uvScale: [6, 2],
-        ambient: 0.28, diffuse: 0.82, specular: 0.02, shininess: 8,
+        texture: 'brick', uvScale: [6, 3.5],
+        ambient: 0.22, diffuse: 0.82, specular: 0.02, shininess: 8,
         useTexture: true, useNormalMap: true, normalStrength: 2.5
       }
     },
@@ -114,7 +114,7 @@ window.CONFIG = {
     },
     {
       id: 'torus', name: '陶环', type: 'torus', radius: 0.38, tube: 0.13,
-      position: [-1.05, 1.23, -2.0], rotation: [0, 0, 0],
+      position: [-1.05, 1.63, -2.0], rotation: [78, 0, 0],
       pickable: true, castShadow: true,
       material: {
         diffuseColor: '#2f9a94', specularColor: '#d8fffb',
@@ -127,8 +127,9 @@ window.CONFIG = {
       position: [1.75, 0.625, 0.9], rotation: [0, 18, 0],
       pickable: true, castShadow: true,
       material: {
-        texture: 'wood', uvScale: [1, 1],
-        ambient: 0.18, diffuse: 0.9, specular: 0.30, shininess: 52,
+        texture: 'wood', uvScale: [2, 2],
+        diffuseColor: '#dcbf94',
+        ambient: 0.15, diffuse: 0.82, specular: 0.25, shininess: 60,
         useTexture: true, useNormalMap: true, normalStrength: 2.5
       }
     },
@@ -137,10 +138,10 @@ window.CONFIG = {
       position: [-0.15, 0.5, 2.4], rotation: [0, 0, 0],
       pickable: true, castShadow: true,
       material: {
-        diffuseColor: '#d8eeff', specularColor: '#ffffff',
-        ambient: 0.12, diffuse: 0.35, specular: 1.6, shininess: 420,
+        diffuseColor: '#d6ecff', specularColor: '#ffffff',
+        ambient: 0.10, diffuse: 0.28, specular: 1.4, shininess: 360,
         useTexture: false, useNormalMap: false,
-        reflectivity: 0.35, transparency: 0.26
+        reflectivity: 0.32, transparency: 0.42
       }
     },
     {

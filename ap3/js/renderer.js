@@ -37,18 +37,6 @@ window.Renderer = (function () {
     ];
   }
 
-  function materialDefaults(m) {
-    return {
-      ambient: m.ambient !== undefined ? m.ambient : 0.15,
-      diffuse: m.diffuse !== undefined ? m.diffuse : 1.0,
-      specular: m.specular !== undefined ? m.specular : 0.5,
-      shininess: m.shininess !== undefined ? m.shininess : 64,
-      normalStrength: m.normalStrength !== undefined ? m.normalStrength : 1.0,
-      reflectivity: m.reflectivity || 0,
-      transparency: m.transparency || 0
-    };
-  }
-
   function createObject(cfg) {
     var mesh = Geometry.build(cfg.type, cfg);
     var data = Geometry.interleave(mesh);
@@ -90,7 +78,6 @@ window.Renderer = (function () {
       pickId: 0,
       castShadow: cfg.castShadow !== false,
       material: cfg.material,
-      defaults: materialDefaults(cfg.material),
       texMap: cfg.material.texture ? textures[cfg.material.texture] : null
     };
   }
@@ -247,7 +234,7 @@ window.Renderer = (function () {
     gl.uniformMatrix4fv(OU.uViewProj, false, flatten(vp));
     gl.uniform3fv(OU.uColor, [0.30, 0.72, 1.0]);
     gl.enable(gl.CULL_FACE);
-    gl.cullFace(gl.BACK);
+    gl.cullFace(gl.FRONT);   // 只画放大外壳的背面，轮廓外露一圈
     gl.depthMask(false);
     gl.bindVertexArray(o.vao);
     gl.drawElements(gl.TRIANGLES, o.indexCount, gl.UNSIGNED_INT, 0);

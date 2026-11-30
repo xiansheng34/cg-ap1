@@ -183,35 +183,40 @@
     return v instanceof Float32Array ? v : new Float32Array(v);
   }
 
-  // 法线矩阵 = 模型矩阵左上 3×3 的逆转置（这里直接写等价形式：代数余子式矩阵 / det）。
-  // 本场景均为"旋转 + 等比缩放 + 平移"，逆转置与左上 3×3 相同；
-  // 仍按通用公式实现，避免以后改成非等比缩放时悄无声息地出错。
+  // 法线矩阵 = 模型矩阵左上 3×3 的逆转置。
+  // 本场景均为"旋转 + 等比缩放 + 平移"，理论上逆转置与左上 3×3 相同；
+  // 但仍按通用公式实现，避免以后改成非等比缩放时悄无声息地出错。
   // 返回 9 元列主序 Float32Array，供 uniformMatrix3fv 使用。
+  //
+  // 注意：GLSL 的 mat3 按列主序解释数组，即 array[c*3+r] = M[row=r][col=c]。
+  // 记 A 为左上 3×3（行主序分量 aIJ），求 inv = A⁻¹，则
+  //   N = A⁻ᵀ，N[r][c] = inv[c][r]
+  // 因此把 inv 按行主序依次写入数组，GLSL 读到的正好是 N。
   function normalMatrix(m) {
-    var a = [
-      [m[0], m[4], m[8]],
-      [m[1], m[5], m[9]],
-      [m[2], m[6], m[10]]
-    ];
+    var a00 = m[0], a01 = m[4], a02 = m[8];
+    var a10 = m[1], a11 = m[5], a12 = m[9];
+    var a20 = m[2], a21 = m[6], a22 = m[10];
+
     var det =
-      a[0][0] * (a[1][1] * a[2][2] - a[1][2] * a[2][1]) -
-      a[0][1] * (a[1][0] * a[2][2] - a[1][2] * a[2][0]) +
-      a[0][2] * (a[1][0] * a[2][1] - a[1][1] * a[2][0]);
+      a00 * (a11 * a22 - a12 * a21) -
+      a01 * (a10 * a22 - a12 * a20) +
+      a02 * (a10 * a21 - a11 * a20);
 
     var out = new Float32Array(9);
     if (Math.abs(det) < 1e-12) {
       out[0] = out[4] = out[8] = 1;
       return out;
     }
-    for (var r = 0; r < 3; r++) {
-      for (var c = 0; c < 3; c++) {
-        var r1 = (r + 1) % 3, r2 = (r + 2) % 3;
-        var c1 = (c + 1) % 3, c2 = (c + 2) % 3;
-        var minor = a[r1][c1] * a[r2][c2] - a[r1][c2] * a[r2][c1];
-        var sign = ((r + c) % 2 === 0) ? 1 : -1;
-        out[r * 3 + c] = sign * minor / det;   // 列主序存储（row r, col c）
-      }
-    }
+    var inv = 1 / det;
+    out[0] = (a11 * a22 - a12 * a21) * inv;
+    out[1] = (a02 * a21 - a01 * a22) * inv;
+    out[2] = (a01 * a12 - a02 * a11) * inv;
+    out[3] = (a12 * a20 - a10 * a22) * inv;
+    out[4] = (a00 * a22 - a02 * a20) * inv;
+    out[5] = (a02 * a10 - a00 * a12) * inv;
+    out[6] = (a10 * a21 - a11 * a20) * inv;
+    out[7] = (a01 * a20 - a00 * a21) * inv;
+    out[8] = (a00 * a11 - a01 * a10) * inv;
     return out;
   }
 

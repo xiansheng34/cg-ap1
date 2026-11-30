@@ -136,6 +136,12 @@ float toonRamp(float x) {
   return 0.0;
 }
 
+// ACES 近似曲线：压缩高光、保留暗部层次，避免直接裁切成死白
+vec3 acesToneMap(vec3 x) {
+  const float a = 2.51, b = 0.03, c = 2.43, d = 0.59, e = 0.14;
+  return clamp((x * (a * x + b)) / (x * (c * x + d) + e), 0.0, 1.0);
+}
+
 float specularTerm(vec3 N, vec3 L, vec3 V) {
   if (uShadingModel == 0) {                    // 教材 Ch6 Phong：R·V
     return pow(max(dot(reflect(-L, N), V), 0.0), uShininess);
@@ -144,7 +150,7 @@ float specularTerm(vec3 N, vec3 L, vec3 V) {
     return pow(max(dot(N, normalize(L + V)), 0.0), uShininess);
   }
   float s = max(dot(N, normalize(L + V)), 0.0); // Toon：三档硬边高光
-  return s > 0.92 ? 1.0 : (s > 0.84 ? 0.35 : 0.0);
+  return s > 0.95 ? 1.0 : (s > 0.89 ? 0.35 : 0.0);
 }
 
 void main() {
@@ -187,15 +193,16 @@ void main() {
   if ((uFlags & 4) != 0) color += specSum * uSpecularStrength;
   color += uEmissive;
 
-  // ---- 立方体环境贴图反射 ----
+  // ---- 立方体环境贴图反射（归入“镜面”分量，便于三分量独立演示）----
   float fres = 0.04 + 0.96 * pow(1.0 - clamp(dot(N, V), 0.0, 1.0), 5.0);
-  if (uReflectivity > 0.0) {
+  if (uReflectivity > 0.0 && (uFlags & 4) != 0) {
     vec3 R = reflect(-V, N);
-    vec3 env = texture(uEnvMap, R).rgb * 1.35;
+    vec3 env = texture(uEnvMap, R).rgb * 1.15;
     color = mix(color, env, clamp(uReflectivity * mix(0.65, 1.0, fres), 0.0, 1.0));
   }
 
   color = max(color, 0.0) * uExposure;
+  color = acesToneMap(color);                   // 色调映射
   color = pow(color, vec3(1.0 / 2.2));          // 线性 → sRGB
 
   float alpha = uTransparency > 0.0

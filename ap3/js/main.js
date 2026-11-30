@@ -25,7 +25,7 @@
     }
   };
 
-  app.selected = app.findObject('cube');
+  app.selected = null;               // 初始不选中，保持总览干净；单击后再高亮
 
   function resize() {
     var dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -57,6 +57,7 @@
       glass: '透明混合（玻璃球）',
       shadow_on: '阴影：开',
       shadow_off: '阴影：关',
+      point_shadow: '点光源立方体阴影',
       default: ''
     };
     if (!(name in labels)) return;
@@ -93,22 +94,33 @@
       var on = name === 'normal_on';
       [floor, cube, app.findObject('wallBack'), app.findObject('wallLeft')]
         .forEach(function (o) { if (o) o.material.useNormalMap = on; });
-      p.sunElevation = 24;
-      Camera.state.target = [0.2, 0.9, 0.8];
-      Camera.state.yaw = 16;
-      Camera.state.pitch = 7;
-      Camera.state.dist = 7.5;
+      // 贴墙近景 + 低角度掠射光，让法线贴图的凹凸最明显
+      p.sunAzimuth = 72;
+      p.sunElevation = 20;
+      Camera.state.target = [-0.2, 2.2, -3.4];
+      Camera.state.yaw = 12;
+      Camera.state.pitch = 4;
+      Camera.state.dist = 6.8;
     } else if (name === 'glass') {
       Camera.state.target = [0.2, 1.0, 1.4];
       Camera.state.yaw = 22;
       Camera.state.pitch = 10;
       Camera.state.dist = 6.2;
+    } else if (name === 'point_shadow') {
+      // 关掉方向光，只留点光源，让立方体阴影成为画面唯一的光照来源
+      p.sunIntensity = 0.0;
+      p.sunShadow = false;
+      p.pointIntensity = 5.0;
+      p.pointShadow = true;
+      Camera.state.target = [1.4, 0.9, 0.3];
+      Camera.state.yaw = 22;
+      Camera.state.pitch = 18;
+      Camera.state.dist = 7.4;
     } else if (name === 'shadow_on') {
-      app.selected = cube;
+      // 阴影开启（与 05-all 同机位，便于对比）
     } else if (name === 'shadow_off') {
       p.sunShadow = false;
       p.pointShadow = false;
-      app.selected = cube;
     }
 
     if (window.UI) UI.refresh();
