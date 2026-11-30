@@ -7,6 +7,15 @@
   var gl = initWebGL(canvas, { antialias: true });
   if (!gl) return;
 
+  // 上下文丢失时避免页面静默卡死：记录日志，恢复后自动重载
+  canvas.addEventListener('webglcontextlost', function (e) {
+    e.preventDefault();
+    console.warn('WebGL 上下文丢失，等待浏览器恢复…');
+  });
+  canvas.addEventListener('webglcontextrestored', function () {
+    location.reload();
+  });
+
   var textures = Textures.init(gl);
   Renderer.init(gl, textures);
   Camera.reset(CONFIG.camera);

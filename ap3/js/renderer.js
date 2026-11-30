@@ -13,6 +13,7 @@ window.Renderer = (function () {
   var OU = {};                  // 描边（复用 pick 程序）的 uniform 位置
   var objects = [];
   var whiteTex = null, flatNormalTex = null;
+  var shadowSig = { sun: '', point: '' };   // 阴影图缓存签名：静态场景不必每帧重算
 
   var U_NAMES = [
     'uModel', 'uViewProj', 'uNormalMatrix', 'uCameraPos',
@@ -265,18 +266,29 @@ window.Renderer = (function () {
     var aspect = gl.drawingBufferWidth / gl.drawingBufferHeight;
     var viewProj = Camera.viewProj(aspect);
 
-    // ---------- 第一遍：阴影 ----------
+    // ---------- 第一遍：阴影（仅在光源参数变化时重算）----------
     Shadow.ensureSun(p.shadowRes);
     var toLight = sunDirection(p);
     var travel = [-toLight[0], -toLight[1], -toLight[2]];
     if (p.sunShadow) {
-      Shadow.renderSun(objects, travel,
-        CONFIG.lights.sun.shadowExtent,
-        CONFIG.lights.sun.shadowNear,
-        CONFIG.lights.sun.shadowFar);
+      var sig = p.sunAzimuth + '|' + p.sunElevation + '|' + p.shadowRes;
+      if (sig !== shadowSig.sun) {
+        Shadow.renderSun(objects, travel,
+          CONFIG.lights.sun.shadowExtent,
+          CONFIG.lights.sun.shadowNear,
+          CONFIG.lights.sun.shadowFar);
+        shadowSig.sun = sig;
+      }
+    } else {
+      shadowSig.sun = '';
     }
     if (p.pointShadow) {
-      Shadow.renderPoint(objects, CONFIG.lights.lamp.position, 0.05, CONFIG.lights.lamp.far, 512);
+      if (!shadowSig.point) {
+        Shadow.renderPoint(objects, CONFIG.lights.lamp.position, 0.05, CONFIG.lights.lamp.far, 512);
+        shadowSig.point = 'on';
+      }
+    } else {
+      shadowSig.point = '';
     }
 
     // ---------- 第二遍：正常着色 ----------
