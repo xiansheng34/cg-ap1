@@ -1,0 +1,104 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="780" height="470" viewBox="0 0 780 470">
+  <defs>
+    <linearGradient id="wood" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#8a6544"/>
+      <stop offset="0.5" stop-color="#a97e55"/>
+      <stop offset="1" stop-color="#7d5a3c"/>
+    </linearGradient>
+    <marker id="arrow" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+      <path d="M0,0 L6,3 L0,6 Z" fill="#7fa8ff"/>
+    </marker>
+    <style>
+      .bg { fill: #0f1420; }
+      .face { fill: url(#wood); stroke: #6f97d8; stroke-width: 1.5; }
+      .plank { stroke: #6a4a30; stroke-width: 1; opacity: 0.55; }
+      .t { fill: #dfe7f7; font-family: Consolas, "Microsoft YaHei", monospace; }
+      .muted { fill: #8ea0c0; font-family: Consolas, "Microsoft YaHei", monospace; }
+      .accent { fill: #7fd4ff; font-family: Consolas, "Microsoft YaHei", monospace; }
+      .box { fill: #182033; stroke: #3d5a8c; stroke-width: 1.2; rx: 8; }
+      .arrow { stroke: #7fa8ff; stroke-width: 1.6; fill: none; marker-end: url(#arrow); }
+    </style>
+  </defs>
+
+  <rect class="bg" x="0" y="0" width="780" height="470" rx="12"/>
+  <text class="t" x="28" y="34" font-size="17" font-weight="bold">木箱 UV 展开（6 个面各自 0..1）</text>
+  <text class="muted" x="28" y="56" font-size="12">顶点属性 aTexCoord → 纹理采样 → 片元颜色</text>
+
+  <!-- +Y -->
+  <g>
+    <rect class="face" x="200" y="72" width="96" height="96"/>
+    <line class="plank" x1="200" y1="104" x2="296" y2="104"/>
+    <line class="plank" x1="200" y1="136" x2="296" y2="136"/>
+    <text class="t" x="248" y="126" font-size="15" text-anchor="middle" font-weight="bold">+Y</text>
+    <text class="muted" x="204" y="86" font-size="10">(0,1)</text>
+    <text class="muted" x="292" y="164" font-size="10" text-anchor="end">(1,0)</text>
+  </g>
+
+  <!-- middle row -->
+  <g>
+    <rect class="face" x="96" y="176" width="96" height="96"/>
+    <line class="plank" x1="96" y1="208" x2="192" y2="208"/>
+    <line class="plank" x1="96" y1="240" x2="192" y2="240"/>
+    <text class="t" x="144" y="230" font-size="15" text-anchor="middle" font-weight="bold">−X</text>
+  </g>
+  <g>
+    <rect class="face" x="200" y="176" width="96" height="96"/>
+    <line class="plank" x1="200" y1="208" x2="296" y2="208"/>
+    <line class="plank" x1="200" y1="240" x2="296" y2="240"/>
+    <text class="t" x="248" y="230" font-size="15" text-anchor="middle" font-weight="bold">+Z</text>
+  </g>
+  <g>
+    <rect class="face" x="304" y="176" width="96" height="96"/>
+    <line class="plank" x1="304" y1="208" x2="400" y2="208"/>
+    <line class="plank" x1="304" y1="240" x2="400" y2="240"/>
+    <text class="t" x="352" y="230" font-size="15" text-anchor="middle" font-weight="bold">+X</text>
+  </g>
+  <g>
+    <rect class="face" x="408" y="176" width="96" height="96"/>
+    <line class="plank" x1="408" y1="208" x2="504" y2="208"/>
+    <line class="plank" x1="408" y1="240" x2="504" y2="240"/>
+    <text class="t" x="456" y="230" font-size="15" text-anchor="middle" font-weight="bold">−Z</text>
+  </g>
+
+  <!-- -Y -->
+  <g>
+    <rect class="face" x="200" y="280" width="96" height="96"/>
+    <line class="plank" x1="200" y1="312" x2="296" y2="312"/>
+    <line class="plank" x1="200" y1="344" x2="296" y2="344"/>
+    <text class="t" x="248" y="334" font-size="15" text-anchor="middle" font-weight="bold">−Y</text>
+  </g>
+
+  <!-- UV axes -->
+  <g transform="translate(116,300)">
+    <line x1="0" y1="0" x2="42" y2="0" stroke="#7fd4ff" stroke-width="1.6" marker-end="url(#arrow)"/>
+    <line x1="0" y1="0" x2="0" y2="-42" stroke="#7fd4ff" stroke-width="1.6" marker-end="url(#arrow)"/>
+    <text class="accent" x="46" y="4" font-size="11">u</text>
+    <text class="accent" x="-12" y="-50" font-size="11">v</text>
+  </g>
+  <text class="muted" x="96" y="404" font-size="11">每个面 4 个顶点各自带 (u,v)，三角形内部由光栅化线性插值</text>
+
+  <!-- data flow -->
+  <rect class="box" x="548" y="76" width="204" height="62"/>
+  <text class="accent" x="562" y="98" font-size="12">aTexCoord (u, v)</text>
+  <text class="muted" x="562" y="117" font-size="11">顶点属性 location = 2</text>
+
+  <line class="arrow" x1="650" y1="142" x2="650" y2="166"/>
+
+  <rect class="box" x="548" y="172" width="204" height="62"/>
+  <text class="accent" x="562" y="194" font-size="12">texture(uTex, uv × uvScale)</text>
+  <text class="muted" x="562" y="213" font-size="11">双线性过滤 + mipmap</text>
+
+  <line class="arrow" x1="650" y1="238" x2="650" y2="262"/>
+
+  <rect class="box" x="548" y="268" width="204" height="62"/>
+  <text class="accent" x="562" y="290" font-size="12">texel.rgb × uDiffuseColor</text>
+  <text class="muted" x="562" y="309" font-size="11">得到表面 base 颜色</text>
+
+  <line class="arrow" x1="650" y1="334" x2="650" y2="358"/>
+
+  <rect class="box" x="548" y="364" width="204" height="62"/>
+  <text class="accent" x="562" y="386" font-size="12">Phong 累加 → gamma</text>
+  <text class="muted" x="562" y="405" font-size="11">写入 fragColor</text>
+
+  <text class="muted" x="28" y="446" font-size="11">颜色纹理按 SRGB8_ALPHA8 上传（采样自动转线性），法线纹理保持 RGBA8 线性；2D 贴图上传前 UNPACK_FLIP_Y_WEBGL = true。</text>
+</svg>

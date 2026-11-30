@@ -1,0 +1,291 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AP3 · 光照与纹理场景</title>
+<link rel="icon" href="data:,">
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; overflow: hidden; }
+  body {
+    background: #080a0f;
+    color: #dfe4ef;
+    font-family: "Segoe UI", "Microsoft YaHei", "PingFang SC", sans-serif;
+  }
+
+  #glCanvas {
+    position: fixed; inset: 0;
+    width: 100%; height: 100%;
+    display: block;
+    cursor: grab;
+    touch-action: none;
+  }
+  #glCanvas:active { cursor: grabbing; }
+
+  #title {
+    position: fixed; left: 24px; top: 20px;
+    pointer-events: none;
+    text-shadow: 0 2px 18px rgba(0,0,0,0.8);
+  }
+  #title h1 {
+    margin: 0; font-size: 19px; font-weight: 600; letter-spacing: 0.05em;
+  }
+  #title p {
+    margin: 6px 0 0; font-size: 12px; color: #93a0b8; letter-spacing: 0.03em;
+  }
+
+  #badge {
+    display: none;
+    position: fixed; left: 50%; top: 26px; transform: translateX(-50%);
+    padding: 9px 22px;
+    font-size: 15px; letter-spacing: 0.06em;
+    color: #eaf2ff;
+    background: rgba(16,20,32,0.72);
+    border: 1px solid rgba(130,170,235,0.28);
+    border-radius: 999px;
+    backdrop-filter: blur(8px);
+    box-shadow: 0 10px 30px rgba(0,0,0,0.45);
+  }
+
+  #panel {
+    position: fixed; top: 16px; right: 16px;
+    width: 286px;
+    max-height: calc(100vh - 32px);
+    overflow-y: auto;
+    padding: 16px 18px 14px;
+    border-radius: 14px;
+    background: linear-gradient(160deg, rgba(20,25,38,0.94), rgba(11,14,22,0.92));
+    border: 1px solid rgba(130,160,215,0.16);
+    box-shadow: 0 18px 48px rgba(0,0,0,0.55);
+    backdrop-filter: blur(10px);
+    user-select: none;
+    scrollbar-width: thin;
+  }
+  #panel::-webkit-scrollbar { width: 7px; }
+  #panel::-webkit-scrollbar-thumb { background: rgba(120,150,210,0.28); border-radius: 4px; }
+
+  #panel h2 {
+    margin: 0 0 10px;
+    font-size: 12px; font-weight: 600;
+    color: #cfd9ee; letter-spacing: 0.12em;
+  }
+  #panel h2 .tag {
+    float: right;
+    font-size: 11px; font-weight: 400;
+    letter-spacing: 0;
+    color: #7fd4ff;
+  }
+
+  .group {
+    padding-bottom: 11px;
+    margin-bottom: 12px;
+    border-bottom: 1px solid rgba(130,160,215,0.09);
+  }
+  .group:last-of-type { border-bottom: none; }
+
+  .row {
+    display: flex; align-items: baseline; justify-content: space-between;
+    font-size: 12px; color: #9aa8c2;
+    margin-bottom: 5px;
+  }
+  .row .val {
+    color: #eef3ff;
+    font-size: 12px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  input[type=range] {
+    -webkit-appearance: none; appearance: none;
+    width: 100%; height: 4px;
+    border-radius: 2px;
+    background: rgba(130,155,205,0.28);
+    outline: none; cursor: pointer;
+    margin: 0 0 9px;
+  }
+  input[type=range]::-webkit-slider-thumb {
+    -webkit-appearance: none; appearance: none;
+    width: 14px; height: 14px; border-radius: 50%;
+    background: #7fa8ff;
+    border: 2px solid rgba(13,16,26,0.9);
+    box-shadow: 0 0 10px rgba(127,168,255,0.6);
+  }
+  input[type=range]:disabled { opacity: 0.3; cursor: not-allowed; }
+
+  .check {
+    display: flex; align-items: center; gap: 8px;
+    font-size: 12.5px; color: #bac5da;
+    margin: 6px 0; cursor: pointer;
+  }
+  .check input[type=checkbox],
+  .check input[type=radio] { accent-color: #7fa8ff; cursor: pointer; }
+  .check.disabled { opacity: 0.35; cursor: not-allowed; }
+
+  .two-col { display: flex; gap: 10px; }
+  .two-col .check { flex: 1; }
+
+  select {
+    width: 100%;
+    padding: 5px 8px;
+    font-family: inherit; font-size: 12.5px;
+    color: #e6edff;
+    background: rgba(30,38,58,0.9);
+    border: 1px solid rgba(120,150,210,0.35);
+    border-radius: 7px;
+    outline: none;
+    margin-bottom: 8px;
+  }
+
+  input[type=color] {
+    width: 100%; height: 26px;
+    padding: 0; border: 1px solid rgba(120,150,210,0.35);
+    border-radius: 7px; background: none; cursor: pointer;
+    margin-bottom: 8px;
+  }
+
+  button {
+    width: 100%;
+    padding: 7px 0;
+    font-family: inherit; font-size: 12.5px;
+    color: #e6edff;
+    background: rgba(58,82,140,0.55);
+    border: 1px solid rgba(126,155,220,0.45);
+    border-radius: 8px;
+    cursor: pointer;
+    transition: background 0.15s, border-color 0.15s;
+  }
+  button:hover { background: rgba(78,108,175,0.7); border-color: rgba(150,180,245,0.75); }
+
+  .hint {
+    margin-top: 12px;
+    font-size: 11px; line-height: 1.65; color: #7e8aa3;
+  }
+  .hint b { color: #aebbd4; font-weight: 600; }
+
+  body.shot #panel,
+  body.shot #title { display: none; }
+</style>
+</head>
+<body>
+
+<canvas id="glCanvas"></canvas>
+
+<div id="title">
+  <h1>光照与纹理场景</h1>
+  <p>手写 Phong · 法线贴图 · 环境贴图 · 阴影贴图 · 拾取调参</p>
+</div>
+
+<div id="badge"></div>
+
+<div id="panel">
+  <h2>光照</h2>
+  <div class="group">
+    <div class="row"><label>方向光强度</label><span class="val" id="sunIntensityVal">2.40</span></div>
+    <input type="range" id="sunIntensity" min="0" max="5" step="0.05" value="2.4">
+
+    <div class="row"><label>方向光方位角</label><span class="val" id="sunAzimuthVal">40°</span></div>
+    <input type="range" id="sunAzimuth" min="0" max="360" step="1" value="40">
+
+    <div class="row"><label>方向光仰角</label><span class="val" id="sunElevationVal">50°</span></div>
+    <input type="range" id="sunElevation" min="5" max="85" step="1" value="50">
+
+    <div class="row"><label>点光源强度</label><span class="val" id="pointIntensityVal">4.5</span></div>
+    <input type="range" id="pointIntensity" min="0" max="20" step="0.5" value="4.5">
+
+    <div class="row"><label>曝光</label><span class="val" id="exposureVal">1.30</span></div>
+    <input type="range" id="exposure" min="0.4" max="2.2" step="0.05" value="1.3">
+  </div>
+
+  <h2>阴影贴图</h2>
+  <div class="group">
+    <label class="check"><input type="checkbox" id="sunShadow" checked> 方向光阴影</label>
+    <label class="check"><input type="checkbox" id="pointShadow" checked> 点光源立方体阴影</label>
+
+    <div class="row" style="margin-top:8px"><label>阴影图分辨率</label></div>
+    <select id="shadowRes">
+      <option value="1024">1024 × 1024</option>
+      <option value="2048" selected>2048 × 2048</option>
+      <option value="4096">4096 × 4096</option>
+    </select>
+
+    <div class="row"><label>深度偏移</label><span class="val" id="shadowBiasVal">0.030</span></div>
+    <input type="range" id="shadowBias" min="0" max="0.15" step="0.001" value="0.03">
+
+    <div class="row"><label>PCF 半径</label><span class="val" id="pcfRadiusVal">1.0</span></div>
+    <input type="range" id="pcfRadius" min="0.5" max="3" step="0.1" value="1">
+
+    <div class="row"><label>点光阴影偏移</label><span class="val" id="pointShadowBiasVal">0.050</span></div>
+    <input type="range" id="pointShadowBias" min="0" max="0.2" step="0.005" value="0.05">
+  </div>
+
+  <h2>着色模型</h2>
+  <div class="group">
+    <label class="check"><input type="radio" name="shading" value="0" checked> Phong（R·V）</label>
+    <label class="check"><input type="radio" name="shading" value="1"> Blinn-Phong（N·H）</label>
+    <label class="check"><input type="radio" name="shading" value="2"> Toon 卡通着色</label>
+  </div>
+
+  <h2>光照三分量</h2>
+  <div class="group">
+    <div class="two-col">
+      <label class="check"><input type="checkbox" id="showAmbient" checked> 环境</label>
+      <label class="check"><input type="checkbox" id="showDiffuse" checked> 漫反射</label>
+    </div>
+    <label class="check"><input type="checkbox" id="showSpecular" checked> 镜面</label>
+  </div>
+
+  <h2 id="matSection">材质 <span class="tag" id="selName">木箱</span></h2>
+  <div class="group">
+    <div class="row"><label>环境光强度</label><span class="val" id="matAmbientVal">0.18</span></div>
+    <input type="range" id="matAmbient" min="0" max="1" step="0.01" value="0.18">
+
+    <div class="row"><label>漫反射颜色</label></div>
+    <input type="color" id="matDiffuse" value="#ffffff">
+
+    <div class="row"><label>镜面强度</label><span class="val" id="matSpecularVal">0.30</span></div>
+    <input type="range" id="matSpecular" min="0" max="2" step="0.02" value="0.3">
+
+    <div class="row"><label>高光指数</label><span class="val" id="matShininessVal">52</span></div>
+    <input type="range" id="matShininess" min="1" max="512" step="1" value="52">
+
+    <div class="row"><label>环境反射率</label><span class="val" id="matReflectivityVal">0.00</span></div>
+    <input type="range" id="matReflectivity" min="0" max="1" step="0.01" value="0">
+
+    <label class="check"><input type="checkbox" id="matTexture" checked> 使用位图纹理</label>
+    <label class="check"><input type="checkbox" id="matNormal" checked> 使用法线贴图</label>
+
+    <div class="row"><label>法线强度</label><span class="val" id="matNormalStrengthVal">1.00</span></div>
+    <input type="range" id="matNormalStrength" min="0" max="3" step="0.05" value="1">
+  </div>
+
+  <button id="btnReset">重置视角（R）</button>
+
+  <div class="hint">
+    <b>拖拽</b> 环绕视角　<b>滚轮</b> 缩放　<b>单击</b> 拾取物体<br>
+    <b>1 / 2 / 3</b> 切换着色模型　<b>R</b> 重置视角<br>
+    拾取后，上方「材质」面板会切换到该物体。
+  </div>
+</div>
+
+<script src="Common/webgl-utils.js"></script>
+<script src="Common/MV.js"></script>
+<script src="Common/initShaders.js"></script>
+
+<script src="js/config.js"></script>
+<script src="js/geometry.js"></script>
+<script src="js/textures.js"></script>
+<script src="js/shaders.js"></script>
+<script src="js/shadow.js"></script>
+<script src="js/picking.js"></script>
+<script src="js/camera.js"></script>
+<script src="js/renderer.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/input.js"></script>
+<script src="js/main.js"></script>
+
+</body>
+</html>
+
+
+
+
